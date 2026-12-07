@@ -4,7 +4,32 @@ The tutorial uses Lean 4.36.0 and its bundled standard library. Mathlib is
 not required. You can read the lessons and checked output on the website,
 or install the project to edit and check proofs locally.
 
-## Install the editor and Lean
+## Choose how to work
+
+VS Code is optional. Lean checks the same source files regardless of the editor.
+
+| Choice | What it gives you |
+| --- | --- |
+| Browser | Use the course pages to edit and run a standalone example without a local editor. |
+| Any text editor and Rex | Save a `.lean` file, then check it with `lake env lean` in the terminal. |
+| [Neovim with lean.nvim](https://github.com/Julian/lean.nvim) | Edit code and inspect live proof goals inside Neovim. |
+| [Emacs with lean4-mode](https://github.com/leanprover-community/lean4-mode) | Edit Lean 4 files with language-server and proof-state support. |
+| VS Code with Lean 4 | Use the extension's setup guide and Infoview panel. |
+
+For a terminal workflow, install Elan with the command-line instructions below.
+Open a file in your preferred editor, save it, and run these commands from
+the project folder.
+
+```sh
+lake env lean LearnLean/Lesson01.lean
+lake build
+```
+
+The terminal reports calculations and errors after each check. An editor
+integration additionally shows the proof goal at your cursor as you work.
+Follow each plugin's own setup guide for its current editor requirements.
+
+## Install Lean through VS Code
 
 The editor setup works on macOS, Linux, and Windows.
 
@@ -46,7 +71,7 @@ This command installs the version manager. The project build below downloads
 the pinned Lean toolchain on first use. Keep the editor extension if you
 want interactive proof feedback.
 
-On Windows, use the editor setup above or the Windows section of the
+On Windows, use the VS Code setup above or the Windows section of the
 official manual guide. The `source` command in these instructions is for
 Unix shells, not PowerShell.
 
@@ -64,15 +89,15 @@ The first build may take time while Lean downloads. The project has no
 external Lean packages to fetch. A successful build ends with
 `Build completed successfully`.
 
-Open the whole project folder in VS Code. If the `code` command is available,
+If you choose VS Code, open the whole project folder. If `code` is available,
 you can use it from the terminal.
 
 ```sh
 code .
 ```
 
-Otherwise, choose **File**, then **Open Folder** in VS Code and select
-the cloned `lean` folder. Open
+You can also choose **File**, then **Open Folder**, and select
+the cloned `lean` folder in VS Code. Open
 `LearnLean/Verification/FunctionalBasics.lean` to start the software track.
 
 ## Check the installation

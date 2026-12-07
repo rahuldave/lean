@@ -10,6 +10,8 @@ can work through it without another book or website.
 For a new computer, follow [the installation instructions](INSTALL.md) first.
 Read the [published course](https://rahuldave.github.io/lean/) for linked practice
 and completed chapters, browser editors, and checked output.
+The [math track](MATH.md) contains the original lessons, other proof methods,
+and simple Euclidean angle arguments with diagrams. It also uses no Mathlib.
 
 ## Open and run the project
 
@@ -51,10 +53,13 @@ the Lean implementations.
 | 3 | [Stack.lean](LearnLean/Verification/Stack.lean) | Prove the behavior of successful and unsuccessful stack operations. |
 | 4 | [Refactoring.lean](LearnLean/Verification/Refactoring.lean) | Prove that two implementations return the same result. |
 | 5 | [StateMachine.lean](LearnLean/Verification/StateMachine.lean) | Preserve a capacity invariant across any finite event history. |
+| 6 | [PythonVerification.lean](LearnLean/Verification/PythonVerification.lean) | Connect a restricted Python program to a Lean semantic model and check its contracts. |
 
 Write your work in [the software exercises](LearnLean/Verification/Exercises.lean).
 Read [the worked answers](LearnLean/Verification/Solutions.lean) after an attempt.
 Compare familiar code in [the Python examples](examples/python_reference.py).
+Chapter 6 adds [Python source to verify](examples/python_to_verify.py), a restricted
+translator, and an explanation of what remains trusted in that connection.
 
 ## Use the original lessons as background
 

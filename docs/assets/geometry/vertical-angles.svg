@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Vertically opposite angles at an intersection</title>
+  <desc id="desc">Horizontal line AB and diagonal CD meet at O. Alpha and beta are opposite angles. Each shares the adjacent angle gamma on a straight line.</desc>
+  <rect width="720" height="360" rx="12" fill="#f7f9fc"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 180H620 M190 300L530 60" stroke="#284a72" stroke-width="3"/>
+    <path d="M360 180L418 180A58 58 0 0 0 407 147Z" fill="#dce8ff" stroke="#245fc9" stroke-width="2"/>
+    <path d="M360 180L302 180A58 58 0 0 0 313 213Z" fill="#dce8ff" stroke="#245fc9" stroke-width="2"/>
+    <path d="M285 180A75 75 0 0 1 421 137" stroke="#168064" stroke-width="2"/>
+  </g>
+  <circle cx="360" cy="180" r="4" fill="#284a72"/>
+  <g font-family="system-ui,sans-serif" font-size="21" fill="#192d48">
+    <text x="78" y="185">A</text><text x="632" y="185">B</text>
+    <text x="169" y="323">C</text><text x="539" y="55">D</text>
+    <text x="350" y="244">O</text>
+    <text x="425" y="165" fill="#245fc9">α</text>
+    <text x="271" y="220" fill="#245fc9">β</text>
+    <text x="331" y="94" fill="#126349">γ</text>
+    <text x="154" y="344" font-size="18">α + γ = 180° and β + γ = 180°</text>
+  </g>
+</svg>

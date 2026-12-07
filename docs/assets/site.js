@@ -40,7 +40,7 @@ if (sourceElement) {
       const unchanged = editor.value === original.code;
       const verified = original.completed && unchanged;
       statusBadge.textContent = unchanged
-        ? (original.completed ? "Checked answer" : "Not yet done")
+        ? (original.completed ? (original.checkedLabel ?? "Checked answer") : "Not yet done")
         : "Edited draft";
       statusBadge.className = `status ${verified ? "verified" : "pending"}`;
     }
@@ -80,8 +80,8 @@ if (sourceElement) {
     message.textContent = "Original example restored.";
   });
 
-  document.querySelector("#jump-exercise").addEventListener("click", () => {
-    const start = editor.value.lastIndexOf("namespace LearnLean.Verification.Solutions");
+  document.querySelector("#jump-exercise")?.addEventListener("click", () => {
+    const start = editor.value.lastIndexOf(original.jumpMarker ?? "namespace LearnLean.Verification.Solutions");
     editor.focus();
     editor.setSelectionRange(Math.max(0, start), Math.max(0, start));
     editor.scrollTop = editor.scrollHeight;

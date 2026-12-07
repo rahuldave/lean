@@ -4,6 +4,7 @@ import LearnLean.Verification.ListPrograms
 import LearnLean.Verification.Stack
 import LearnLean.Verification.Refactoring
 import LearnLean.Verification.StateMachine
+import LearnLean.Verification.PythonVerification
 
 namespace LearnLean.Verification.Practice
 
@@ -51,6 +52,11 @@ After chapter 5:
 Optional experiment:
   Change < to ≤ in arrive and try to check StateMachine.lean again.
   Restore it after inspecting the failed proof and the concrete counterexample.
+
+After chapter 6:
+  Prove that the generated Python cap_to_limit model never exceeds requested.
+  Use PythonModel.eval [limit, requested] GeneratedPython.cap_to_limit.
+  Read the chapter's trust-boundary explanation before interpreting the result.
 -/
 
 -- Start your first exercise here.

@@ -492,6 +492,129 @@ Its theorem proves the occupancy invariant of the modeled transitions.
 Those omitted behaviors need further models and specifications if they matter
 to an application.
 
+## 6. Verify a small Python program through a model
+
+Read [PythonVerification.lean](LearnLean/Verification/PythonVerification.lean).
+The earlier chapters prove properties of Lean implementations.
+To connect a Python function to such a proof, we need to describe
+its Python behavior and connect that description to the source.
+
+The new [python_to_verify.py](examples/python_to_verify.py) contains actual Python
+functions. A small translator reads that source with Python's `ast` parser
+and generates a Lean program tree. A Lean evaluator gives meaning to the
+tree, and the theorems state properties of its evaluation.
+
+### Start with a deliberately small language
+
+Lean is one possible verification tool. Other tools generate logical
+conditions for an SMT solver, which is a program that reasons about
+formulas in supported theories. Model checkers explore a system's possible
+states and transitions. Some languages also support writing programs and
+proofs together.
+
+The programming language and the verification method are separate choices.
+Ordinary compilation, type checking, and tests do not automatically prove
+an application-specific behavioral contract. Translating to Lean is the
+route used in this small example, not a requirement for other languages.
+
+The examples take built-in Python integers and return an integer.
+They support named parameters, integer literals, addition, subtraction,
+unary minus, and an `if` with a single `<=` comparison.
+Every branch must return explicitly. The translator rejects other syntax.
+
+For example, `cap_to_limit` returns `requested` when `requested <= limit`
+and returns `limit` otherwise. The function `add_two` adds one twice.
+The source file is the input to verification, so changing that file changes
+the generated model when you regenerate it.
+
+The assumptions concern ordinary built-in `int` values, with the required
+number of arguments. Python type annotations do not enforce that domain at
+runtime. Booleans, custom objects, overloaded operators, integer subclasses,
+and calls with missing arguments are outside this model.
+
+Python integers have unlimited precision, as described in the
+[Python numeric-types reference](https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex).
+Lean's `Int` models their mathematical addition, subtraction, and comparison.
+The examples do not model memory limits or interpreter failures.
+
+### Follow the source into the proof
+
+| File | Its role |
+| --- | --- |
+| `examples/python_to_verify.py` | The Python source under study. |
+| `scripts/translate_python.py` | A restricted parser and translator that rejects unsupported constructs. |
+| `LearnLean/Verification/GeneratedPython.lean` | The generated program trees and source-text fingerprint. |
+| `LearnLean/Verification/PythonModel.lean` | The evaluator defining what the supported program trees mean. |
+| `LearnLean/Verification/PythonVerification.lean` | Contracts and proofs about evaluating those trees. |
+
+The generated tree for `add_two` describes an argument, the literal one,
+and two additions. Its evaluator computes `(number + 1) + 1`.
+The contract states that this result equals `number + 2` for every integer.
+
+```lean
+theorem add_two_contract (number : Int) :
+    eval [number] add_two = number + 2 := by
+  change (number + 1) + 1 = number + 2
+  omega
+```
+
+`eval` comes from the semantic model, which defines program behavior.
+`add_two` here is the tree generated from the Python source.
+`change` unfolds evaluation to the arithmetic expression, then `omega`
+proves the equality. The list `[number]` supplies the function's single argument.
+
+The cap proofs similarly cover every pair of modeled integer inputs.
+One says that the result never exceeds `limit`. Another says that a request
+within the limit is returned unchanged. Exercise 6 asks for the other bound.
+
+### Run the complete connection locally
+
+Run these commands from the project folder.
+
+```sh
+python3 scripts/translate_python.py --write
+lake build
+python3 scripts/check_python_model.py
+```
+
+The first command regenerates the Lean trees from the Python file.
+The build checks their contracts. The final command checks selected Python
+inputs, rejects unsupported syntax, and tries a deliberately broken program.
+
+Every site build also checks that the committed generated file matches
+its Python source. A changed source with an old generated file fails that
+check. A source-text fingerprint makes the version being modeled inspectable.
+
+The mutation experiment changes Python's `(number + 1) + 1` into
+`(number + 1) + 2`, regenerates its model in a temporary file, and asks
+Lean to check the original contract. Lean rejects that changed program's
+proof. The experiment leaves the real source unchanged.
+
+Try the same change manually, regenerate, and inspect the build error.
+Restore the correct Python source and regenerate again before continuing.
+
+### Know which connection remains trusted
+
+The Lean proof covers the program tree under the evaluator's defined
+semantics. To interpret it as a claim about executing this Python source,
+we trust Python's parser, our translator, and our choice of semantic rules.
+The translator itself has not been proved correct, and the example does
+not verify CPython's implementation.
+
+The rejection checks and source-parity checks help expose mistakes in that
+connection, but they are tests of the translator, not a general correctness proof.
+For a stronger guarantee, prove that the translator preserves the relevant
+Python semantics, or use a translation tool with that guarantee.
+
+A larger Python language model would need to describe the features your
+program uses. Mutation needs a model of memory and aliases. Exceptions,
+loops, objects, and floating-point arithmetic each introduce further behavior
+to specify. The example stays small so that you can inspect every rule.
+
+The browser exercise runs the generated model and its Lean proofs.
+Regenerating from changed Python source requires the local commands above.
+No Mathlib or additional Python packages are required for the translator.
+
 ## Read a verified claim precisely
 
 For each theorem, identify the inputs, assumptions, and conclusion.
@@ -506,8 +629,10 @@ The following table connects our examples to larger verification projects.
 | Implementation covered | The theorems concern these Lean functions. |
 | Runtime covered | Runtime resource limits are outside these proofs. |
 
-The Python files are explanatory counterparts with finite example checks.
+The Python counterparts in chapters 0 to 5 have finite example checks.
 They are not automatically connected to the Lean functions by a correctness proof.
+Chapter 6 adds an explicit connection for a restricted Python subset and
+identifies the parts of that connection that remain trusted.
 Verifying existing Python execution would require a model of the relevant
 Python behavior and a justified connection between that model and the code.
 

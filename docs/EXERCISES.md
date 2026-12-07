@@ -60,3 +60,12 @@ guarantee a valid result for an invalid input.
 
 Hint: zero is at most every natural number. The capacity claim should
 follow by reduction after you implement the record update.
+
+## 6. Verifying a Python program
+
+Prove that the generated model of `cap_to_limit` never exceeds `requested`.
+The worked lesson already proves the other bound on `limit`.
+
+Hint: use `change` to expose the conditional, then split its branches.
+The theorem concerns the specified model of the supported Python subset.
+It does not establish correctness of arbitrary Python code or the translator itself.

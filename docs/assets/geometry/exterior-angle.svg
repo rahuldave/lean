@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" role="img" aria-labelledby="title desc">
+  <title id="title">The exterior angle of a triangle</title>
+  <desc id="desc">Triangle ABC has angles alpha, beta and gamma. Side BC extends to D. Exterior angle e is adjacent to gamma on the straight line BCD and equals alpha plus beta.</desc>
+  <rect width="720" height="350" rx="12" fill="#f7f9fc"/>
+  <path d="M110 280L270 60L460 280Z" fill="#eef3fc" stroke="#284a72" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M460 280H660" stroke="#284a72" stroke-width="3"/>
+  <g fill="none" stroke-width="2.5">
+    <path d="M239 103A53 53 0 0 0 305 100 M164 280A54 54 0 0 0 142 236" stroke="#245fc9"/>
+    <path d="M406 280A54 54 0 0 1 425 239" stroke="#784db4"/>
+    <path d="M416 229A67 67 0 0 1 527 280" stroke="#a75c13"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="21" fill="#192d48">
+    <text x="262" y="40">A</text><text x="90" y="307">B</text><text x="451" y="310">C</text><text x="670" y="287">D</text>
+    <text x="267" y="130" fill="#245fc9">α</text><text x="167" y="257" fill="#245fc9">β</text>
+    <text x="395" y="265" fill="#784db4">γ</text><text x="498" y="228" fill="#a75c13">e</text>
+    <text x="154" y="334" font-size="18">γ + e = 180° and α + β + γ = 180°</text>
+  </g>
+</svg>

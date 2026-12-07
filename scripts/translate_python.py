@@ -1,0 +1,126 @@
+"""Translate a deliberately small Python subset into inspectable Lean syntax."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "examples/python_to_verify.py"
+TARGET = ROOT / "LearnLean/Verification/GeneratedPython.lean"
+
+
+class UnsupportedPython(ValueError):
+    """The input contains a construct outside the modeled subset."""
+
+
+def expression(
+    node: ast.expr,  # Expression to translate.
+    arguments: dict[str, int],  # Parameter names and their indices.
+) -> str:  # Lean constructor expression.
+    """Translate integer expressions and reject every other construct."""
+    if isinstance(node, ast.Name) and node.id in arguments:
+        return f"(.arg {arguments[node.id]})"
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return f"(.literal ({node.value}))"
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+        operation = "add" if isinstance(node.op, ast.Add) else "sub"
+        return f"(.{operation} {expression(node.left, arguments)} {expression(node.right, arguments)})"
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return f"(.neg {expression(node.operand, arguments)})"
+    raise UnsupportedPython(f"Unsupported expression on line {node.lineno}: {ast.dump(node)}")
+
+
+def block(
+    statements: list[ast.stmt],  # A block whose paths must return explicitly.
+    arguments: dict[str, int],  # Parameter names and their indices.
+) -> str:  # Lean return or branch tree.
+    """Translate one return or an if with explicit returning branches."""
+    if len(statements) != 1:
+        raise UnsupportedPython("Each block must contain one return or one if with an else.")
+    statement = statements[0]
+    if isinstance(statement, ast.Return) and statement.value is not None:
+        return f"(.ret {expression(statement.value, arguments)})"
+    if isinstance(statement, ast.If):
+        test = statement.test
+        if not (isinstance(test, ast.Compare) and len(test.ops) == 1
+                and isinstance(test.ops[0], ast.LtE) and len(test.comparators) == 1):
+            raise UnsupportedPython("Only a single <= comparison is supported in an if.")
+        left = expression(test.left, arguments)
+        right = expression(test.comparators[0], arguments)
+        yes = block(statement.body, arguments)
+        no = block(statement.orelse, arguments)
+        return f"(.branch {left} {right}\n    {yes}\n    {no})"
+    raise UnsupportedPython(f"Unsupported statement on line {statement.lineno}: {ast.dump(statement)}")
+
+
+def remove_docstring(
+    statements: list[ast.stmt],  # Module or function body.
+) -> list[ast.stmt]:  # Body without its initial docstring.
+    """Ignore a leading string used only as documentation."""
+    if statements and isinstance(statements[0], ast.Expr):
+        value = statements[0].value
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            return statements[1:]
+    return statements
+
+
+def translate(
+    source: str,  # Python source containing only supported function definitions.
+) -> str:  # Complete generated Lean module.
+    """Parse actual Python source without executing it and emit a Lean model."""
+    module = ast.parse(source)
+    declarations = []
+    names: set[str] = set()
+    for node in remove_docstring(module.body):
+        if not isinstance(node, ast.FunctionDef):
+            raise UnsupportedPython("Only function definitions are supported at module level.")
+        if node.name in names:
+            raise UnsupportedPython("Duplicate function names are not supported.")
+        names.add(node.name)
+        args = node.args
+        if (node.decorator_list or getattr(node, "type_params", []) or args.defaults or args.kw_defaults
+                or args.kwonlyargs or args.posonlyargs or args.vararg or args.kwarg):
+            raise UnsupportedPython("Use ordinary integer parameters without defaults or decorators.")
+        annotations = [argument.annotation for argument in args.args] + [node.returns]
+        if not all(isinstance(annotation, ast.Name) and annotation.id == "int" for annotation in annotations):
+            raise UnsupportedPython("Every parameter and return annotation must be int.")
+        arguments = {argument.arg: index for index, argument in enumerate(args.args)}
+        if len(arguments) != len(args.args):
+            raise UnsupportedPython("Parameter names must be distinct.")
+        tree = block(remove_docstring(node.body), arguments)
+        declarations.append(f"def {node.name} : Program :=\n  {tree}\n\n#guard inScope {len(arguments)} {node.name}\n")
+    if not declarations:
+        raise UnsupportedPython("No supported functions were found.")
+    digest = hashlib.sha256(source.encode()).hexdigest()
+    return (
+        "-- Generated by scripts/translate_python.py. Edit the Python source instead.\n"
+        f"-- Python source SHA-256: {digest}\n"
+        "import LearnLean.Verification.PythonModel\n\n"
+        "namespace LearnLean.Verification.GeneratedPython\n\n"
+        "open PythonModel\n\n" + "\n".join(declarations)
+        + "\nend LearnLean.Verification.GeneratedPython\n"
+    )
+
+
+def main() -> None:
+    """Write a translation or check that the committed model matches its source."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="Regenerate the committed Lean model.")
+    parser.add_argument("--check", action="store_true", help="Check that source and model match.")
+    options = parser.parse_args()
+    generated = translate(SOURCE.read_text())
+    if options.write:
+        TARGET.write_text(generated)
+        print(f"Generated {TARGET.relative_to(ROOT)} from {SOURCE.relative_to(ROOT)}.")
+    elif not TARGET.exists() or TARGET.read_text() != generated:
+        raise SystemExit("The Python model is stale. Run python3 scripts/translate_python.py --write.")
+    else:
+        print("The generated Lean file is up to date with the Python source.")
+
+
+if __name__ == "__main__":
+    main()

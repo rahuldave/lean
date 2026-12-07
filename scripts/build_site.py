@@ -25,6 +25,7 @@ OUT = ROOT / "_site"
 REPOSITORY = "https://github.com/rahuldave/lean"
 PROJECT = "lean-v4.36.0"
 CHAPTERS: list[dict[str, Any]] = json.loads((ROOT / "docs/course.json").read_text())
+MATH_CHAPTERS: list[dict[str, Any]] = json.loads((ROOT / "docs/math.json").read_text())
 LAKE = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
 
 
@@ -151,13 +152,18 @@ def rendered(
         if target.startswith(("https://", "http://", "#", "mailto:")):
             return match[0]
         path, _, fragment = target.partition("#")
-        document = {"README.md": "index.html", "TUTORIAL.md": "tutorial.html", "INSTALL.md": "install.html"}
+        document = {"README.md": "index.html", "TUTORIAL.md": "tutorial.html", "INSTALL.md": "install.html", "MATH.md": "math/index.html"}
         destination = relative(document[path], current) if path in document else f"{REPOSITORY}/blob/main/{quote(path)}"
         if fragment:
             destination += "#" + fragment
         return f'href="{html.escape(destination, quote=True)}"'
 
-    return re.sub(r'href="([^"]+)"', replace_link, result)
+    result = re.sub(r'href="([^"]+)"', replace_link, result)
+    return re.sub(
+        r'src="docs/assets/([^"]+)"',
+        lambda match: f'src="{relative("assets/" + match[1], current)}"',
+        result,
+    )
 
 
 def chapter_links(
@@ -183,6 +189,18 @@ def page(
 ) -> None:
     """Write a complete accessible page with shared navigation."""
     url = lambda target: relative(target, destination)
+    is_math = destination.startswith("math/")
+    if is_math:
+        sidebar = "".join(
+            f'<a href="{url("math/" + item["slug"] + ".html")}"'
+            + (' aria-current="page"' if item["number"] == active else '')
+            + f'><span>{item["number"]}</span>{html.escape(item["title"])}</a>'
+            for item in MATH_CHAPTERS
+        )
+        track_switch = f'<a class="selected" href="{url("math/index.html")}">Math overview</a>'
+    else:
+        sidebar = chapter_links(mode, destination, active)
+        track_switch = f'<a href="{url("practice/index.html")}" class="{"selected" if mode == "practice" else ""}">Practice</a><a href="{url("completed/index.html")}" class="{"selected" if mode == "completed" else ""}">Completed</a>'
     document = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} · Verify software with Lean</title>
@@ -191,12 +209,12 @@ def page(
 <script src="{url('assets/site.js')}" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="{url('index.html')}"><span class="brand-mark">⊢</span>Lean verification</a>
-<nav aria-label="Main"><a href="{url('install.html')}">Install</a><a href="{url('tutorial.html')}">Full tutorial</a><a href="{REPOSITORY}">GitHub</a>
+<nav aria-label="Main"><a href="{url('install.html')}">Install</a><a href="{url('math/index.html')}">Math</a><a href="{url('tutorial.html')}">Software tutorial</a><a href="{REPOSITORY}">GitHub</a>
 <button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Chapters</button></nav></header>
-<div class="layout"><aside id="sidebar"><p class="nav-label">The course</p>
-<div class="track-switch"><a href="{url('practice/index.html')}" class="{'selected' if mode == 'practice' else ''}">Practice</a><a href="{url('completed/index.html')}" class="{'selected' if mode == 'completed' else ''}">Completed</a></div>
-<nav class="chapter-nav" aria-label="Chapters">{chapter_links(mode, destination, active)}</nav>
-<div class="sidebar-note">Python background.<br>Lean 4.36.0.<br>No Mathlib required.</div></aside>
+<div class="layout"><aside id="sidebar"><p class="nav-label">{'Math track' if is_math else 'Software track'}</p>
+<div class="track-switch">{track_switch}</div>
+<nav class="chapter-nav" aria-label="Chapters">{sidebar}</nav>
+<div class="sidebar-note"><a href="{url('math/index.html')}">Math and geometry</a><br><a href="{url('practice/index.html')}">Software verification</a><br>Lean 4.36.0.<br>No Mathlib required.</div></aside>
 <main id="main">{body}<footer>Source and proofs are available on <a href="{REPOSITORY}">GitHub</a>. Built with Lean 4.36.0.</footer></main></div></body></html>'''
     output = OUT / destination
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -231,13 +249,17 @@ def workbench(
     current: str,  # Current page.
     completed: bool,  # Whether this is the checked answer.
     result: dict[str, Any],  # Actual compilation output.
+    lesson: bool = False,  # Whether the source is a worked math lesson.
 ) -> str:  # Editor, runner, and any checked output.
     """Offer a browser editor while distinguishing unfinished and checked work."""
     download = relative(f"downloads/{filename}", current)
     link = f"https://live.lean-lang.org/#project={PROJECT}&code={quote(code, safe='')}"
-    payload = json.dumps({"code": code, "filename": filename, "completed": completed}, ensure_ascii=False).replace("<", "\\u003c")
-    label = "Completed exercise" if completed else "Your exercise"
-    state = '<span class="status verified">Checked answer</span>' if completed else '<span class="status pending">Not yet done</span>'
+    checked_label = "Checked lesson" if lesson else "Checked answer"
+    payload = json.dumps({"code": code, "filename": filename, "completed": completed, "checkedLabel": checked_label, "jumpMarker": "namespace LearnLean.Practice" if current.startswith("math/") else "namespace LearnLean.Verification.Solutions"}, ensure_ascii=False).replace("<", "\\u003c")
+    label = "Run the lesson" if lesson else ("Completed exercise" if completed else "Your exercise")
+    state = f'<span class="status verified">{checked_label}</span>' if completed else '<span class="status pending">Not yet done</span>'
+    instructions = "The editor contains the complete lesson. Edit it, then run the file to check your changes." if lesson else "The editor includes the worked lesson and the exercise at the end. Edit the exercise, then run the complete file."
+    jump_button = '' if lesson else '<button type="button" id="jump-exercise">Jump to exercise</button>'
     checked = ""
     if completed:
         proof_note = (
@@ -249,10 +271,10 @@ def workbench(
 <pre><code>{html.escape(result['output'] or 'All checks passed. This example produced no output.')}</code></pre>
 <p class="fine-print">Source fingerprint: <code>{result['sha256'][:16]}</code></p></section>'''
     return f'''<section class="workbench" aria-label="Lean editor"><div class="workbench-heading"><h2>{label}</h2>{state}</div>
-<p>The editor includes the worked lesson and the exercise at the end. Edit the exercise, then run the complete file.</p>
+<p>{instructions}</p>
 <label for="lean-editor">Standalone Lean source</label><textarea id="lean-editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">{html.escape(code)}</textarea>
 <script id="lean-source" type="application/json">{payload}</script>
-<div class="editor-actions"><button type="button" id="run-code" class="primary">Run in this page</button><button type="button" id="jump-exercise">Jump to exercise</button>
+<div class="editor-actions"><button type="button" id="run-code" class="primary">Run in this page</button>{jump_button}
 <a id="open-lean" href="{html.escape(link, quote=True)}" target="_blank" rel="noopener">Open in Lean web editor</a>
 <a id="download-code" href="{download}" download>Download .lean</a><button type="button" id="reset-code">Reset code</button></div>
 <p class="editor-message" id="editor-message" role="status">{'This answer was checked during the site build.' if completed else 'Starter proofs may contain sorry. A warning about sorry means the proof is still unfinished.'}</p>
@@ -274,15 +296,53 @@ def validate_links() -> None:
     print(f"Validated {count} local site links.")
 
 
+def build_math(
+    report: dict[str, Any],  # Shared report of checked examples.
+) -> None:
+    """Publish original math lessons and new illustrated proof examples."""
+    source = (ROOT / "MATH.md").read_text()
+    explanations = sections(source)
+    introduction = source.split("## 1.")[0]
+    overview = rendered(introduction, "math/index.html") + '<ol class="track-list">'
+    report["math"] = {}
+    for index, chapter in enumerate(MATH_CHAPTERS):
+        slug = chapter["slug"]
+        current = f"math/{slug}.html"
+        overview += f'<li><a href="{slug}.html"><span>{chapter["number"]}. {html.escape(chapter["title"])}</span><small>{"Workspace" if chapter.get("exercise") else "Checked lesson and output"}</small></a></li>'
+        imports: set[str] = set()
+        body = flatten(ROOT / chapter["module"], set(), imports)
+        code = ("\n".join(sorted(imports)) + "\n\n" + body + "\n").lstrip()
+        result = check_example(code, "math-" + slug)
+        report["math"][slug] = result
+        filename = f"math-{slug}.lean"
+        (OUT / "downloads" / filename).write_text(code)
+        explanation = next(value for heading, value in explanations.items() if heading.startswith(f'{chapter["number"]}.'))
+        content = f'<p class="eyebrow">Math track / Lesson {chapter["number"]}</p><h1>{html.escape(chapter["title"])}</h1>'
+        content += rendered(explanation, current)
+        if chapter["number"] in (5, 6, 7):
+            content += '<div class="scope-note"><h2>What Lean checks</h2><p>The proof uses rational angle measures and the geometric equalities stated as assumptions. It checks the angle reasoning from those facts. It does not derive those facts from a point-and-line model of the plane.</p></div>'
+        completed = not chapter.get("exercise", False)
+        content += workbench(code, filename, current, completed, result, lesson=completed)
+        previous = "index.html" if not index else MATH_CHAPTERS[index - 1]["slug"] + ".html"
+        following = "index.html" if index + 1 == len(MATH_CHAPTERS) else MATH_CHAPTERS[index + 1]["slug"] + ".html"
+        content += f'<nav class="sequence" aria-label="Math lesson sequence"><a href="{previous}">Previous</a><a href="{following}">{"Math overview" if index + 1 == len(MATH_CHAPTERS) else "Next lesson"}</a></nav>'
+        page(chapter["title"], content, current, active=chapter["number"])
+        print(f'Checked math/{slug}: {result["proofs"]} named proofs.')
+    page("Math and simple geometry", overview + '</ol>', "math/index.html")
+
+
 def main() -> None:
     """Verify the tutorial first, then produce all public site pages."""
+    print(command([sys.executable, "scripts/translate_python.py", "--check"]))
     print(command([LAKE, "build"]))
+    print(command([sys.executable, "scripts/check_python_model.py"]))
     print(command([sys.executable, "examples/python_reference.py"]))
     OUT.mkdir(exist_ok=True)
     (OUT / "assets").mkdir(exist_ok=True)
     (OUT / "downloads").mkdir(exist_ok=True)
     shutil.copyfile(ROOT / "docs/assets/site.css", OUT / "assets/site.css")
     shutil.copyfile(ROOT / "docs/assets/site.js", OUT / "assets/site.js")
+    shutil.copytree(ROOT / "docs/assets/geometry", OUT / "assets/geometry", dirs_exist_ok=True)
     (OUT / "assets/syntax.css").write_text(HtmlFormatter(style="friendly").get_style_defs(".codehilite"))
     (OUT / ".nojekyll").touch()
     prose = sections((ROOT / "TUTORIAL.md").read_text())
@@ -320,6 +380,7 @@ def main() -> None:
     home = '<div class="hero"><p class="eyebrow">A practical course for Python programmers</p>' + rendered(intro, "index.html")
     home += '<div class="hero-actions"><a class="button primary" href="practice/0-functional.html">Start practicing</a><a class="button" href="completed/0-functional.html">Read checked answers</a></div></div>'
     home += rendered(copy["Read in order"], "index.html") + '<ol class="chapter-cards">' + cards + '</ol>'
+    home += '<h2>Math and geometric proofs</h2><p>The <a href="math/index.html">math track</a> contains the original lessons, examples of other proof methods, and simple Euclidean angle arguments with diagrams. It has its own linked sequence, exercise workspace, and checked answers.</p>'
     page("Start here", home, "index.html")
     for mode, heading in (("practice", "Practice track"), ("completed", "Completed track")):
         current = f"{mode}/index.html"
@@ -332,6 +393,7 @@ def main() -> None:
         page(heading, body + '</ol>', current, mode)
     page("Installation", rendered((ROOT / "INSTALL.md").read_text(), "install.html"), "install.html")
     page("Full tutorial", rendered((ROOT / "TUTORIAL.md").read_text(), "tutorial.html"), "tutorial.html")
+    build_math(report)
     (OUT / "results.json").write_text(json.dumps(report, indent=2))
     validate_links()
     print(f"Built {len(list(OUT.rglob('*.html')))} pages in {OUT}.")

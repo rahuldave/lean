@@ -52,5 +52,14 @@
     "module": "LearnLean/Verification/StateMachine.lean",
     "starter": "def drain (s : StateMachine.State) : StateMachine.State :=\n  s -- TODO: Set used to zero and keep capacity.\n\ntheorem drain_valid (s : StateMachine.State) : StateMachine.Valid (drain s) := by\n  sorry\n\ntheorem drain_preserves_capacity (s : StateMachine.State) :\n    (drain s).capacity = s.capacity := by\n  sorry\n",
     "evaluate": "#eval (StateMachine.run { used := 0, capacity := 2 }\n  [.arrival, .arrival, .arrival, .departure]).used\n#eval (Solutions.drain { used := 9, capacity := 2 }).used\n#eval (Solutions.drain { used := 9, capacity := 2 }).capacity\n"
+  },
+  {
+    "number": 6,
+    "slug": "6-python",
+    "title": "Verifying a Python program",
+    "section": "python",
+    "module": "LearnLean/Verification/PythonVerification.lean",
+    "starter": "theorem python_cap_le_requested (limit requested : Int) :\n    PythonModel.eval [limit, requested] GeneratedPython.cap_to_limit ≤ requested := by\n  sorry\n",
+    "evaluate": "#eval PythonModel.eval [5, 8] GeneratedPython.cap_to_limit\n#eval PythonModel.eval [-7] GeneratedPython.add_two\n"
   }
 ]

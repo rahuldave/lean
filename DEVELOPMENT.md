@@ -3,6 +3,7 @@
 The website is built from `TUTORIAL.md`, `INSTALL.md`, the Lean sources,
 and the files in `docs/`. Keep explanations in those source files.
 The generated `_site/` directory is ignored by Git.
+`MATH.md` supplies the original math track and the illustrated geometry lessons.
 
 ## Preview locally
 
@@ -22,6 +23,10 @@ Open `http://localhost:8000/` in a browser. Stop the preview server with
 Control-C when you finish.
 
 The builder checks the Lean project and runs the Python comparisons.
+It also checks the Python source/model connection and the rejected-bug experiment
+from chapter 6. Regenerate the model with `python3 scripts/translate_python.py --write`
+after changing `examples/python_to_verify.py`.
+
 It then compiles each completed browser example as a standalone Lean file
 and captures its output. It also checks that the named proofs do not depend
 on unfinished proofs.
@@ -32,10 +37,12 @@ A failure stops the build. The builder also checks local links in the generated 
 | File | Purpose |
 | --- | --- |
 | `TUTORIAL.md` | Worked explanations, divided into numbered chapters. |
+| `MATH.md` | Original math lessons, other proof methods, and diagram explanations. |
 | `INSTALL.md` | Installation and troubleshooting. |
 | `docs/SITE.md` | Home page and track introductions. |
 | `docs/EXERCISES.md` | Exercise prompts and hints. |
 | `docs/course.json` | Chapter order, starter code, and expressions to evaluate. |
+| `docs/math.json` | The linked sequence of math lessons and their source files. |
 | `LearnLean/Verification/Solutions.lean` | Answers, grouped by section comments for the site builder. |
 | `docs/assets/` | Styles and browser interactions. |
 

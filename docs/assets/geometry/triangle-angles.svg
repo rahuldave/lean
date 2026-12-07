@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" role="img" aria-labelledby="title desc">
+  <title id="title">A parallel through a triangle's top vertex</title>
+  <desc id="desc">Triangle ABC has top angle alpha, base angles beta and gamma. A line through A is parallel to BC. Its adjacent angles delta and epsilon equal beta and gamma by alternate interior angles.</desc>
+  <rect width="720" height="370" rx="12" fill="#f7f9fc"/>
+  <path d="M80 90H650" stroke="#168064" stroke-width="3" stroke-dasharray="9 6"/>
+  <path d="M180 300L360 90L540 300Z" fill="#eef3fc" stroke="#284a72" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke-width="2.5">
+    <path d="M306 90A54 54 0 0 0 325 131 M234 300A54 54 0 0 0 215 259" stroke="#245fc9"/>
+    <path d="M325 131A54 54 0 0 0 395 131" stroke="#784db4"/>
+    <path d="M395 131A54 54 0 0 0 414 90 M486 300A54 54 0 0 1 505 259" stroke="#a75c13"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="21" fill="#192d48">
+    <text x="352" y="65">A</text><text x="159" y="326">B</text><text x="550" y="326">C</text>
+    <text x="670" y="96" fill="#126349">ℓ</text>
+    <text x="295" y="117" fill="#245fc9">δ</text><text x="226" y="282" fill="#245fc9">β</text>
+    <text x="353" y="161" fill="#784db4">α</text>
+    <text x="416" y="118" fill="#a75c13">ε</text><text x="511" y="286" fill="#a75c13">γ</text>
+    <text x="120" y="354" font-size="18">ℓ ∥ BC, so δ = β and ε = γ</text>
+  </g>
+</svg>

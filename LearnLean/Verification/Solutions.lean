@@ -4,6 +4,7 @@ import LearnLean.Verification.ListPrograms
 import LearnLean.Verification.Stack
 import LearnLean.Verification.Refactoring
 import LearnLean.Verification.StateMachine
+import LearnLean.Verification.PythonVerification
 
 /- Worked answers. Try Exercises.lean before reading this file. -/
 
@@ -74,5 +75,11 @@ theorem drain_valid (s : StateMachine.State) : StateMachine.Valid (drain s) := b
 theorem drain_preserves_capacity (s : StateMachine.State) :
     (drain s).capacity = s.capacity := by
   rfl
+
+-- SECTION: python
+theorem python_cap_le_requested (limit requested : Int) :
+    PythonModel.eval [limit, requested] GeneratedPython.cap_to_limit ≤ requested := by
+  change (if requested ≤ limit then requested else limit) ≤ requested
+  split <;> omega
 
 end LearnLean.Verification.Solutions

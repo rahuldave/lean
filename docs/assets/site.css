@@ -59,6 +59,9 @@ table { width: 100%; display: block; overflow-x: auto; border-collapse: collapse
 th, td { border-bottom: 1px solid var(--line); padding: .8rem 1rem; text-align: left; vertical-align: top; }
 th { font-weight: 700; background: var(--canvas); }
 blockquote { border-left: 3px solid var(--line); margin-left: 0; padding-left: 1rem; color: var(--muted); }
+main img { display: block; width: 100%; max-width: 760px; height: auto; margin: 1.5rem auto; }
+.scope-note { border-left: 3px solid var(--blue); padding: .5rem 1.2rem; background: var(--blue-soft); margin: 1.5rem 0; }
+.scope-note h2 { font-size: 1.1rem; margin: .4rem 0; }
 .hero { background: linear-gradient(130deg, #f2f6ff, #f9fbff); border: 1px solid #dbe6fa; border-radius: 12px; padding: clamp(1.3rem, 3vw, 2.6rem); margin-bottom: 2.1rem; }
 .hero h1 { max-width: 17ch; }
 .hero p { max-width: 63ch; }

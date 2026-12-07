@@ -1,0 +1,11 @@
+[
+  {"number": 1, "slug": "1-first-proofs", "title": "Calculations and first proofs", "module": "LearnLean/Lesson01.lean"},
+  {"number": 2, "slug": "2-addition", "title": "Addition and induction", "module": "LearnLean/Lesson02.lean"},
+  {"number": 3, "slug": "3-lists", "title": "A proof about lists", "module": "LearnLean/Lesson03.lean"},
+  {"number": 4, "slug": "4-proof-methods", "title": "Other ways to prove a claim", "module": "LearnLean/Math/ProofMethods.lean"},
+  {"number": 5, "slug": "5-vertical-angles", "title": "Vertically opposite angles", "module": "LearnLean/Math/VerticalAngles.lean"},
+  {"number": 6, "slug": "6-triangle-angles", "title": "The angles of a triangle", "module": "LearnLean/Math/TriangleAngles.lean"},
+  {"number": 7, "slug": "7-exterior-angle", "title": "An exterior angle", "module": "LearnLean/Math/ExteriorAngle.lean"},
+  {"number": 8, "slug": "8-exercises", "title": "The original math exercises", "module": "LearnLean/Exercises.lean", "exercise": true},
+  {"number": 9, "slug": "9-solutions", "title": "Worked exercise answers", "module": "LearnLean/Math/Solutions.lean"}
+]

@@ -5,6 +5,8 @@ This course starts from Python, introduces functional programming, and
 builds up to proofs about a sequence of state changes.
 
 The course uses Lean 4.36.0 and its bundled libraries. Mathlib is not required.
+The [math track](MATH.md) preserves the original lessons and adds other proof
+methods, simple geometric arguments, and diagrams.
 
 ## Practice track
 
