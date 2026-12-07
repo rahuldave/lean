@@ -1,29 +1,34 @@
-# Verify software with Lean
+# Learn Lean through mathematics and software
 
-This project teaches software verification to someone who knows Python.
-It includes a tutorial, functional programming examples, checked proofs,
-exercises, and worked answers. It uses Lean 4.36.0 and its bundled libraries,
-with no Mathlib or other external packages.
+Lean is an open source proof assistant and functional programming language.
+This project teaches you to write mathematical proofs and verify programs
+with Lean 4.36.0 and its bundled libraries. It includes lessons, checked
+examples, exercises, and worked answers, with no Mathlib or other external
+Lean packages.
 
-Start with [the tutorial](TUTORIAL.md). It explains the code locally, so you
-can work through it without another book or website.
-For a new computer, follow [the installation instructions](INSTALL.md) first.
-Read the [published course](https://rahuldave.github.io/lean/) for linked practice
-and completed chapters, browser editors, and checked output.
-The [math track](MATH.md) contains the original lessons, other proof methods,
-and simple Euclidean angle arguments with diagrams. It also uses no Mathlib.
+Start with the [published course](https://rahuldave.github.io/lean/) for an
+introduction to Lean, its origins, installation, and the two learning paths.
+The lesson pages include browser editors and checked output.
+For a new computer, follow the [installation instructions](INSTALL.md).
+
+- [Mathematics and geometry](MATH.md) introduces calculations, equalities,
+  induction, and other proof methods. Illustrated angle arguments prove
+  conclusions from explicit assumptions, with exercises and worked answers.
+- [Software verification from Python](TUTORIAL.md) introduces functional
+  programming, contracts, lists, stacks, refactoring, and state machines.
+  The final chapter connects restricted Python source to a Lean model.
 
 ## Open and run the project
 
-Open this folder in VS Code with the Lean 4 extension.
+Open the cloned folder in VS Code with the Lean 4 extension.
 
 ```sh
-cd /Users/rahul/Projects/lean
+cd lean
 code .
 ```
 
-Lean, Lake, and Elan are installed. Lake builds projects, and Elan selects
-the Lean version recorded in `lean-toolchain`.
+After installation, Lake builds projects, and Elan selects the Lean version
+recorded in `lean-toolchain`.
 If this terminal cannot find `lean`, load the installed environment.
 
 ```sh
@@ -58,8 +63,8 @@ the Lean implementations.
 Write your work in [the software exercises](LearnLean/Verification/Exercises.lean).
 Read [the worked answers](LearnLean/Verification/Solutions.lean) after an attempt.
 Compare familiar code in [the Python examples](examples/python_reference.py).
-Chapter 6 adds [Python source to verify](examples/python_to_verify.py), a restricted
-translator, and an explanation of what remains trusted in that connection.
+Chapter 6 adds [Python source to verify](examples/python_to_verify.py) and a
+restricted translator. It also explains what remains trusted in that connection.
 
 ## Use the original lessons as background
 

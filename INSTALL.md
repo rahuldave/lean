@@ -1,8 +1,9 @@
-# Install the tutorial
+# Install Lean and the lessons
 
-The tutorial uses Lean 4.36.0 and its bundled standard library. Mathlib is
-not required. You can read the lessons and checked output on the website,
-or install the project to edit and check proofs locally.
+Both the mathematics and software lessons use Lean 4.36.0 and its bundled
+standard library. Mathlib is not required. You can read the lessons and
+checked output on the website, or install the project to edit and check
+proofs locally.
 
 ## Choose how to work
 
@@ -97,7 +98,8 @@ code .
 ```
 
 You can also choose **File**, then **Open Folder**, and select
-the cloned `lean` folder in VS Code. Open
+the cloned `lean` folder in VS Code.
+Open `LearnLean/Lesson01.lean` to start the math track, or
 `LearnLean/Verification/FunctionalBasics.lean` to start the software track.
 
 ## Check the installation
@@ -147,4 +149,5 @@ compare familiar Python with Lean. The formal proofs cover the Lean versions.
 | Infoview is missing or stale | Open a `.lean` file, then use the command palette to restart the Lean server. |
 | A proof contains `sorry` | The proof is unfinished even if Lean only reports a warning. |
 
-Continue with [the tutorial](TUTORIAL.md), starting at chapter 0.
+Continue with lesson 1 of [mathematics and geometry](MATH.md),
+or chapter 0 of [software verification from Python](TUTORIAL.md).

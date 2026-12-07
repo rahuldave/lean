@@ -190,29 +190,48 @@ def page(
     """Write a complete accessible page with shared navigation."""
     url = lambda target: relative(target, destination)
     is_math = destination.startswith("math/")
-    if is_math:
+    is_general = destination in {"index.html", "install.html"}
+    if is_general:
+        sidebar = "".join(
+            f'<a href="{url(target)}"'
+            + (' aria-current="page"' if destination == target else '')
+            + f'>{label}</a>'
+            for target, label in (
+                ("index.html", "About Lean"),
+                ("install.html", "Install Lean"),
+                ("math/index.html", "Mathematics and geometry"),
+                ("practice/index.html", "Software practice"),
+                ("completed/index.html", "Software worked answers"),
+            )
+        )
+        nav_label = "Start here"
+        track_switch = ""
+    elif is_math:
         sidebar = "".join(
             f'<a href="{url("math/" + item["slug"] + ".html")}"'
             + (' aria-current="page"' if item["number"] == active else '')
             + f'><span>{item["number"]}</span>{html.escape(item["title"])}</a>'
             for item in MATH_CHAPTERS
         )
+        nav_label = "Math track"
         track_switch = f'<a class="selected" href="{url("math/index.html")}">Math overview</a>'
     else:
         sidebar = chapter_links(mode, destination, active)
+        nav_label = "Software track"
         track_switch = f'<a href="{url("practice/index.html")}" class="{"selected" if mode == "practice" else ""}">Practice</a><a href="{url("completed/index.html")}" class="{"selected" if mode == "completed" else ""}">Completed</a>'
+    track_navigation = f'<div class="track-switch">{track_switch}</div>' if track_switch else ""
     document = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)} · Verify software with Lean</title>
-<meta name="description" content="Learn software verification with Lean, starting from Python. Functional programming, contracts, safe APIs, refactoring, and invariants.">
+<title>{html.escape(title)} · Learn Lean</title>
+<meta name="description" content="Learn what Lean is, where it came from, and how to install it. Explore mathematical proofs, illustrated geometry, and software verification from Python.">
 <link rel="stylesheet" href="{url('assets/site.css')}"><link rel="stylesheet" href="{url('assets/syntax.css')}">
 <script src="{url('assets/site.js')}" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="topbar"><a class="brand" href="{url('index.html')}"><span class="brand-mark">⊢</span>Lean verification</a>
-<nav aria-label="Main"><a href="{url('install.html')}">Install</a><a href="{url('math/index.html')}">Math</a><a href="{url('tutorial.html')}">Software tutorial</a><a href="{REPOSITORY}">GitHub</a>
-<button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Chapters</button></nav></header>
-<div class="layout"><aside id="sidebar"><p class="nav-label">{'Math track' if is_math else 'Software track'}</p>
-<div class="track-switch">{track_switch}</div>
+<header class="topbar"><a class="brand" href="{url('index.html')}"><span class="brand-mark">⊢</span>Learn Lean</a>
+<nav aria-label="Main"><a href="{url('install.html')}">Install</a><a href="{url('math/index.html')}">Math</a><a href="{url('practice/index.html')}">Software</a><a href="{REPOSITORY}">GitHub</a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">{'Menu' if is_general else 'Chapters'}</button></nav></header>
+<div class="layout"><aside id="sidebar"><p class="nav-label">{nav_label}</p>
+{track_navigation}
 <nav class="chapter-nav" aria-label="Chapters">{sidebar}</nav>
 <div class="sidebar-note"><a href="{url('math/index.html')}">Math and geometry</a><br><a href="{url('practice/index.html')}">Software verification</a><br>Lean 4.36.0.<br>No Mathlib required.</div></aside>
 <main id="main">{body}<footer>Source and proofs are available on <a href="{REPOSITORY}">GitHub</a>. Built with Lean 4.36.0.</footer></main></div></body></html>'''
@@ -350,10 +369,8 @@ def main() -> None:
     copy = sections((ROOT / "docs/SITE.md").read_text())
     answers = solution_sections()
     report: dict[str, Any] = {"lean": PROJECT, "built_at": datetime.now(timezone.utc).isoformat(), "chapters": {}}
-    cards = ""
     for chapter in CHAPTERS:
         number = chapter["number"]
-        cards += f'<li><span class="chapter-number">{number}</span><div><h2>{html.escape(chapter["title"])}</h2><a href="practice/{chapter["slug"]}.html">Practice</a><a href="completed/{chapter["slug"]}.html">Completed</a></div></li>'
         lesson = next(body for heading, body in prose.items() if heading.startswith(f"{number}."))
         task = next(body for heading, body in tasks.items() if heading.startswith(f"{number}."))
         completed_code = exercise_source(chapter, True, answers)
@@ -376,11 +393,11 @@ def main() -> None:
             body += '<article class="lesson" id="worked-lesson"><h2>The worked lesson</h2>' + rendered(lesson, current) + '</article>'
             body += sequence(number, mode, current)
             page(chapter["title"], body, current, mode, number)
-    intro = (ROOT / "docs/SITE.md").read_text().split("## Practice track")[0]
-    home = '<div class="hero"><p class="eyebrow">A practical course for Python programmers</p>' + rendered(intro, "index.html")
-    home += '<div class="hero-actions"><a class="button primary" href="practice/0-functional.html">Start practicing</a><a class="button" href="completed/0-functional.html">Read checked answers</a></div></div>'
-    home += rendered(copy["Read in order"], "index.html") + '<ol class="chapter-cards">' + cards + '</ol>'
-    home += '<h2>Math and geometric proofs</h2><p>The <a href="math/index.html">math track</a> contains the original lessons, examples of other proof methods, and simple Euclidean angle arguments with diagrams. It has its own linked sequence, exercise workspace, and checked answers.</p>'
+    home_copy = (ROOT / "docs/SITE.md").read_text().split("\n## Practice track\n", 1)[0]
+    intro, overview = home_copy.split("\n## ", 1)
+    home = '<div class="hero"><p class="eyebrow">Mathematics and software verification</p>' + rendered(intro, "index.html")
+    home += '<div class="hero-actions"><a class="button primary" href="math/index.html">Explore mathematics</a><a class="button primary" href="practice/index.html">Explore software verification</a><a class="button" href="install.html">Install Lean</a></div></div>'
+    home += rendered("## " + overview, "index.html")
     page("Start here", home, "index.html")
     for mode, heading in (("practice", "Practice track"), ("completed", "Completed track")):
         current = f"{mode}/index.html"
