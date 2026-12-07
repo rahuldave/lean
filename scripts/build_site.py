@@ -235,7 +235,7 @@ def workbench(
     """Offer a browser editor while distinguishing unfinished and checked work."""
     download = relative(f"downloads/{filename}", current)
     link = f"https://live.lean-lang.org/#project={PROJECT}&code={quote(code, safe='')}"
-    payload = json.dumps({"code": code, "filename": filename}, ensure_ascii=False).replace("<", "\\u003c")
+    payload = json.dumps({"code": code, "filename": filename, "completed": completed}, ensure_ascii=False).replace("<", "\\u003c")
     label = "Completed exercise" if completed else "Your exercise"
     state = '<span class="status verified">Checked answer</span>' if completed else '<span class="status pending">Not yet done</span>'
     checked = ""
@@ -245,7 +245,7 @@ def workbench(
             if result["proofs"] else 'The example checks passed; this chapter has no named theorems.'
         )
         checked = f'''<section class="checked-output"><h2>Output from the checked run</h2>
-<p>Lean 4.36.0 compiled this file. {proof_note}</p>
+<p>This output is from the original completed file, compiled with Lean 4.36.0. {proof_note}</p>
 <pre><code>{html.escape(result['output'] or 'All checks passed. This example produced no output.')}</code></pre>
 <p class="fine-print">Source fingerprint: <code>{result['sha256'][:16]}</code></p></section>'''
     return f'''<section class="workbench" aria-label="Lean editor"><div class="workbench-heading"><h2>{label}</h2>{state}</div>

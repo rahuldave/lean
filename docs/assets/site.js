@@ -14,6 +14,7 @@ if (sourceElement) {
   const downloadLink = document.querySelector("#download-code");
   const message = document.querySelector("#editor-message");
   const runner = document.querySelector("#live-runner");
+  const statusBadge = document.querySelector(".workbench .status");
   const storageKey = `lean-verification:${location.pathname}`;
   let downloadUrl;
 
@@ -35,6 +36,14 @@ if (sourceElement) {
     );
     downloadLink.href = downloadUrl;
     downloadLink.download = original.filename;
+    if (statusBadge) {
+      const unchanged = editor.value === original.code;
+      const verified = original.completed && unchanged;
+      statusBadge.textContent = unchanged
+        ? (original.completed ? "Checked answer" : "Not yet done")
+        : "Edited draft";
+      statusBadge.className = `status ${verified ? "verified" : "pending"}`;
+    }
   };
 
   try {

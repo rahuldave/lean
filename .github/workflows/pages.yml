@@ -28,6 +28,8 @@ jobs:
         run: python3 -m pip install -r docs-requirements.txt
       - name: Run proofs and examples, then build the site
         run: python3 scripts/build_site.py
+      - name: Check editor controls
+        run: node scripts/check_editor.mjs
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
