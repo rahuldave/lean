@@ -9,15 +9,18 @@ import LearnLean.Verification.StateMachine
 
 namespace LearnLean.Verification.Solutions
 
+-- SECTION: functional
 #guard FunctionalBasics.applyTwice (fun n => n + 3) 4 == 10
 #guard FunctionalBasics.mapNumbers (fun n => n + n + n) [1, 2, 3] == [3, 6, 9]
 #guard FunctionalBasics.firstOr 99 [0] == 0
 
+-- SECTION: contracts
 theorem capRequest_le_requested (limit requested : Nat) :
     Contracts.capRequest limit requested ≤ requested := by
   unfold Contracts.capRequest
   split <;> omega
 
+-- SECTION: lists
 def doubleEvery : List Nat → List Nat
   | [] => []
   | x :: xs => (x + x) :: doubleEvery xs
@@ -30,6 +33,7 @@ theorem length_doubleEvery (xs : List Nat) :
       change Nat.succ (doubleEvery xs).length = Nat.succ xs.length
       rw [ih]
 
+-- SECTION: stack
 def peek : Stack.Stack → Option Int
   | [] => none
   | value :: _ => some value
@@ -41,6 +45,7 @@ theorem peek_push (value : Int) (stack : Stack.Stack) :
 theorem peek_empty : peek [] = none := by
   rfl
 
+-- SECTION: refactoring
 open Refactoring
 
 theorem reverseSlow_append (xs ys : List Int) :
@@ -60,6 +65,7 @@ theorem reverseFast_twice (xs : List Int) :
   simp only [reverseFast_eq_reverseSlow]
   exact reverseSlow_twice xs
 
+-- SECTION: states
 def drain (s : StateMachine.State) : StateMachine.State := { s with used := 0 }
 
 theorem drain_valid (s : StateMachine.State) : StateMachine.Valid (drain s) := by

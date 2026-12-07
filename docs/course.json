@@ -1,0 +1,56 @@
+[
+  {
+    "number": 0,
+    "slug": "0-functional",
+    "title": "Functional programming",
+    "section": "functional",
+    "module": "LearnLean/Verification/FunctionalBasics.lean",
+    "starter": "open FunctionalBasics\n\n-- TODO: Evaluate applyTwice with a lambda that adds three, starting at four.\n-- TODO: Use mapNumbers to triple each element of [1, 2, 3].\n-- TODO: Evaluate firstOr 99 [0] and firstOr 99 [].\n",
+    "evaluate": "#eval FunctionalBasics.applyTwice FunctionalBasics.addOne 3\n#eval FunctionalBasics.mapNumbers (fun n => n + n + n) [1, 2, 3]\n#eval FunctionalBasics.firstOr 99 [0]\n#eval FunctionalBasics.firstOr 99 []\n#eval FunctionalBasics.sumWithFold [1, 2, 3]\n"
+  },
+  {
+    "number": 1,
+    "slug": "1-contracts",
+    "title": "Request contracts",
+    "section": "contracts",
+    "module": "LearnLean/Verification/Contracts.lean",
+    "starter": "theorem capRequest_le_requested (limit requested : Nat) :\n    Contracts.capRequest limit requested ≤ requested := by\n  -- TODO: Replace this unfinished proof.\n  sorry\n",
+    "evaluate": "#eval Contracts.capRequest 5 3\n#eval Contracts.capRequest 5 8\n#eval Contracts.capRequest 0 8\n"
+  },
+  {
+    "number": 2,
+    "slug": "2-lists",
+    "title": "List programs",
+    "section": "lists",
+    "module": "LearnLean/Verification/ListPrograms.lean",
+    "starter": "def doubleEvery : List Nat → List Nat\n  | [] => []\n  | x :: xs => x :: doubleEvery xs -- TODO: Double the value.\n\ntheorem length_doubleEvery (xs : List Nat) :\n    (doubleEvery xs).length = xs.length := by\n  -- TODO: Replace this unfinished proof.\n  sorry\n",
+    "evaluate": "#eval LearnLean.Programming.incrementAll [2, 4, 6]\n#eval Solutions.doubleEvery [1, 2, 3]\n"
+  },
+  {
+    "number": 3,
+    "slug": "3-stack",
+    "title": "A safe stack",
+    "section": "stack",
+    "module": "LearnLean/Verification/Stack.lean",
+    "starter": "def peek (_stack : Stack.Stack) : Option Int :=\n  none -- TODO: Return the first element when there is one.\n\ntheorem peek_push (value : Int) (stack : Stack.Stack) :\n    peek (Stack.push value stack) = some value := by\n  sorry\n\ntheorem peek_empty : peek [] = none := by\n  sorry\n",
+    "evaluate": "#eval Stack.pop []\n#eval Stack.pop (Stack.push (-3) [1, 2])\n#eval Solutions.peek [7, 1, 2]\n"
+  },
+  {
+    "number": 4,
+    "slug": "4-refactoring",
+    "title": "A verified refactor",
+    "section": "refactoring",
+    "module": "LearnLean/Verification/Refactoring.lean",
+    "starter": "open Refactoring\n\n-- TODO: Add intermediate lemmas about reverseSlow and append here.\n\ntheorem reverseFast_twice (xs : List Int) :\n    reverseFast (reverseFast xs) = xs := by\n  sorry\n",
+    "evaluate": "#eval Refactoring.reverseFast [1, 2, 3]\n#eval Refactoring.reverseFast (Refactoring.reverseFast [1, 2, 3])\n"
+  },
+  {
+    "number": 5,
+    "slug": "5-states",
+    "title": "An invariant over time",
+    "section": "states",
+    "module": "LearnLean/Verification/StateMachine.lean",
+    "starter": "def drain (s : StateMachine.State) : StateMachine.State :=\n  s -- TODO: Set used to zero and keep capacity.\n\ntheorem drain_valid (s : StateMachine.State) : StateMachine.Valid (drain s) := by\n  sorry\n\ntheorem drain_preserves_capacity (s : StateMachine.State) :\n    (drain s).capacity = s.capacity := by\n  sorry\n",
+    "evaluate": "#eval (StateMachine.run { used := 0, capacity := 2 }\n  [.arrival, .arrival, .arrival, .departure]).used\n#eval (Solutions.drain { used := 9, capacity := 2 }).used\n#eval (Solutions.drain { used := 9, capacity := 2 }).capacity\n"
+  }
+]

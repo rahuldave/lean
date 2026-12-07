@@ -1,2 +1,5 @@
 .lake/
 .DS_Store
+_site/
+__pycache__/
+.venv-docs/

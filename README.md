@@ -8,6 +8,8 @@ with no Mathlib or other external packages.
 Start with [the tutorial](TUTORIAL.md). It explains the code locally, so you
 can work through it without another book or website.
 For a new computer, follow [the installation instructions](INSTALL.md) first.
+Read the [published course](https://rahuldave.github.io/lean/) for linked practice
+and completed chapters, browser editors, and checked output.
 
 ## Open and run the project
 
@@ -67,3 +69,5 @@ To check an individual chapter, run this command.
 ```sh
 lake env lean LearnLean/Verification/Contracts.lean
 ```
+
+See [the site build instructions](DEVELOPMENT.md) to rebuild or preview the website.
